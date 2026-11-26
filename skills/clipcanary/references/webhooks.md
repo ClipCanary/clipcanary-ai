@@ -42,10 +42,35 @@ Framework notes: read the raw bytes before any JSON middleware parses them
 up to an hour apart. De-duplicate on `job_id`. `GET /v1/jobs/{id}` shows the delivery
 state under `webhook` (`delivered`, `tries`).
 
+## One webhook per output (opt-in)
+
+Add `"webhook_events": ["output"]` beside `webhook_url` to also get one delivery per output
+as soon as it is settled, signed the same way:
+
+```json
+{"event": "output", "job_id": "3f9c0a7d2b1e4c55", "output": 0, "type": "mp4",
+ "filename": "master.mp4", "status": "completed",
+ "files": [{"file": "master.mp4", "size_bytes": 81234567}], "file_count": 1,
+ "reason": null}
+```
+
+`status` is `completed` (with `files`), `skipped`, or `failed` (an `"optional": true`
+output that was lost; the job still completes). `output` is the position in `outputs`,
+`null` for `thumbnails`. With the opt-in every delivery has `event`: `output`, or `job` for
+the final one. De-duplicate per-output deliveries on `job_id` + `output`. Each event retries
+on its own, so the final webhook can arrive before the last output's; treat the final one as
+the full answer. Video outputs are encoded together, so they arrive together. An HLS or
+DASH output lists its first 100 files; `file_count` is the total, and `GET /v1/jobs/{id}`
+lists them all. With the opt-in each output is uploaded as soon as it is made, so one
+delivered before the job fails or is cancelled is billed; without it, outputs are uploaded
+only at the end.
+
 ## Polling
 
 `GET /v1/jobs/{id}` every 5–10 seconds while `state` is `queued` or `running`, backing off
-for long jobs. `progress_percent` is 0–100. Stop at `completed`, `failed` or `cancelled`.
+for long jobs. `progress_percent` is 0–100, refreshed about every 5 seconds (polling faster
+shows nothing new); it stays at 0 while the worker fetches the source. Progress is never sent
+by webhook, so a progress bar polls. Reading a job is not rate-limited. Stop at `completed`, `failed` or `cancelled`.
 A job may go back to `queued` with `error` set if a machine was lost — ClipCanary retries it
 itself, up to three attempts; keep polling.
 

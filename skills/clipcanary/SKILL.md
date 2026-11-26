@@ -93,8 +93,9 @@ Worked jobs for each are in `references/jobs.md`.
   `scripts/` (`references/webhooks.md`). Deliveries can repeat; de-duplicate on `job_id`.
 - **A `429` carries `Retry-After`.** The account runs 4 jobs at once by default; queue on
   the app side and retry after that many seconds.
-- **Failed jobs are never billed**, and an output the source cannot support (audio from a
-  silent file) is listed in `skipped`, not billed.
+- **Failed jobs are not billed**, and an output the source cannot support (audio from a
+  silent file) is listed in `skipped`, not billed. Exception: a job with per-output webhooks
+  is billed for outputs it delivered before it failed or was cancelled.
 - **Every 4xx body is `{"detail": "<one sentence>"}`** naming the field. Show it; don't
   retry a 4xx unchanged. See `references/errors.md`.
 
