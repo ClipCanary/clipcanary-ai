@@ -76,6 +76,8 @@ the API's own, and the full reference is one fetch away.
 | a preview loop | `gif` (≤ 30 s, ≤ 1920 px wide) |
 | a podcast or soundtrack | `audio` with `format` `mp3`, `m4a`, `opus`, `flac` or `wav` |
 | the same streams in another container, no re-encode | `repack` to `mp4`, `mov`, `mkv`, `webm` or `ts` |
+| the source file itself, byte for byte, beside the other outputs | `copy` (set `filename`; billed like a repack) |
+| no re-encode when the source already is the output you want | `"copy_video": true` on an `mp4` or `webm` output (or `{"max_bitrate": "2M"}`); it encodes when the source does not fit |
 | facts about the source (duration, codecs) | `metadata` |
 | scrub previews | job-level `thumbnails` with a `sprite` |
 
@@ -88,7 +90,8 @@ Worked jobs for each are in `references/jobs.md`.
 - **Use an `Idempotency-Key`** on every submit, derived from the app's own id for the work.
 - **A bare `signed_put_url` holds one file.** HLS, DASH and thumbnails write many files:
   use `hosted`, a storage `connector`, a `post_policy`, or `signed_put_url` with
-  `"tar": true`.
+  `"tar": true`. A filmstrip with `"json_only": true` is one file (`thumbnails.json`, or its
+  `filename`), so any destination takes it.
 - **Webhooks are signed.** Verify every delivery before trusting it, with the helper in
   `scripts/` (`references/webhooks.md`). Deliveries can repeat; de-duplicate on `job_id`.
 - **A `429` carries `Retry-After`.** The account runs 4 jobs at once by default; queue on

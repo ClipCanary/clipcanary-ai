@@ -48,8 +48,17 @@ holds no credential.
 {"destination": {"connector": "prod-s3", "path": "renditions/{job}/"}}
 ```
 
+A job can also read its source from a connector: `{"input": {"connector": "prod-s3",
+"key": "uploads/talk.mp4"}}`, `key` being the file's full name in the bucket. The saved
+key must be able to read.
+
 `path` is a folder inside the bucket; `{job}` becomes the job id. A connector the account
 has not saved is a `400`.
+
+A Google Cloud Storage connector takes a service-account JSON key (`client_email` and
+`private_key` are required); there is no keyless option. The account needs the Storage
+Object User role on the bucket, or `storage.objects.create` and `storage.objects.delete`,
+plus `storage.objects.get` if jobs read their input from it.
 
 ## The app's own signed URLs
 

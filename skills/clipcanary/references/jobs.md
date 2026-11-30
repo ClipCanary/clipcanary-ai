@@ -102,7 +102,15 @@ instead. `fps` caps the frame rate.
 ## Repack without re-encoding, and the source's metadata
 
 `repack` copies the streams into another container: no re-encode, no quality loss, and
-billed on its own line. `metadata` with no destination answers inline on the job as `metadata`.
+billed on its own line. `copy` delivers the source file itself, byte for byte, under
+`filename` (default `original`, no extension), billed like a repack; not for a recording.
+`metadata` with no destination answers inline on the job as `metadata`.
+
+`"copy_video": true` on an `mp4` or `webm` output keeps the source's video stream when it
+already is what the rendition asks for (same codec, 8-bit 4:2:0, already the right size, no
+rotation, HDR, trim, overlay or subtitles), and encodes as usual when it is not. A copied
+output shows `"copied": true` in `outputs.renditions` and bills as a repack. A copy keeps
+the source's bitrate and keyframes, so do not use it where `quality` or `extra_args` matter.
 
 ```json
 {
@@ -135,6 +143,10 @@ billed on its own line. `metadata` with no destination answers inline on the job
   }
 }
 ```
+
+A filmstrip for a timeline instead: `{"count": 10, "height": 90, "json_only": true,
+"filename": "clip42_strip.json", "destination": {...}}` delivers one JSON array of ten base64
+JPEGs under that name, and no other file.
 
 ## Encrypted HLS (AES-128)
 
