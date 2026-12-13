@@ -30,6 +30,9 @@ Three renditions, each written to a signed PUT URL the app minted on its own buc
 
 A named ladder (`default_1080p`, `default_720p`, `default_4k`) is fitted to the source, so
 a 720p source never gets an upscaled 1080p rung. `playable` gives one link a player opens.
+For an iPhone app that streams over cellular, use `apple_1080p`: the `default_1080p` rungs
+plus a 234p rung with its own low-bitrate mono audio, so one variant stays within Apple's
+192 kbit/s peak, audio included. In DASH the extra rung shares the normal audio.
 
 ```json
 {

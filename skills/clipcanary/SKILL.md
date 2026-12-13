@@ -71,6 +71,7 @@ the API's own, and the full reference is one fetch away.
 |---|---|
 | one file that plays everywhere | `mp4` with an `h264` rendition |
 | adaptive streaming for web and mobile | `hls` with a `ladder` (`default_1080p`, `default_720p`, `default_4k`) |
+| an iPhone app that streams over cellular | `hls` with `ladder: "apple_1080p"` (adds a 234p rung within Apple's 192 kbit/s rule) |
 | DASH players | `dash` with a `ladder` |
 | smaller files, modern browsers | `mp4` with `hevc` or `av1`; `webm` with `vp9` |
 | a preview loop | `gif` (≤ 30 s, ≤ 1920 px wide) |
